@@ -1,0 +1,187 @@
+:root {
+            --bg-color: #020617;
+            --card-bg: #1e293b;
+            --primary-grad: linear-gradient(109.98deg, #7C3AED 0%, #4F46E5 100%);
+            --success-color: #22c55e;
+            --text-main: #F1F5F9;
+            --text-muted: #94A3B8;
+            --border-color: #334155;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-main);
+            font-family: ca;
+        }
+
+        .card-container {
+            background-color: var(--card-bg);
+            width: 90%;
+            max-width: 750px;
+            padding: 3rem 2rem 1.25rem;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+
+        }
+
+        #result-card {
+            position: absolute;
+            display: none;
+            border: 2px solid var(--success-color);
+        }
+
+        .outer-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+        }
+
+        .verify-icon {
+            background: var(--primary-grad);
+        }
+
+        .success-icon {
+            background: var(--success-color);
+        }
+
+        .inner-circle {
+            width: 50px;
+            height: 50px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .check-mark {
+            width: 18px;
+            height: 10px;
+            border-left: 3px solid white;
+            border-bottom: 3px solid white;
+            transform: rotate(-45deg);
+            margin-bottom: 4px;
+        }
+
+        .input-group-container {
+            width: 100%;
+            text-align: right;
+            margin-top: 30px;
+        }
+
+        .input-label {
+            display: block;
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .custom-input {
+            flex: 1;
+            height: 56px;
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0 16px;
+            color: white;
+            text-align: right;
+            outline: none;
+            width: 100%;
+        }
+
+        .verify-btn {
+            width: 100%;
+            margin-top: 10px;
+            height: 56px;
+            background: var(--primary-grad);
+            border-radius: 12px;
+            color: white;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+        }
+
+        .info-box {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid var(--border-color);
+            padding: 15px 20px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            text-align: right;
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: var(--text-muted) !important;
+            display: block;
+        }
+
+        .info-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: white;
+        }
+
+
+
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 35px 0;
+            color: var(--text-muted);
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .divider span {
+            padding: 0 15px;
+        }
+
+        .qr-btn {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid var(--border-color);
+            padding: 12px 25px;
+            border-radius: 10px;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
