@@ -8,19 +8,42 @@ import { all, one, run, initDb, hashPassword, checkPassword } from './db.js';
 import { student, upload } from './student.js';
 import { admin } from './admin.js';
 import { localizeRow, localizeRows, message, requestLocale } from './i18n.js';
-import swaggerUi from 'swagger-ui-express';
 import { openApiSpec } from './swagger.js';
 
 const SECRET = process.env.JWT_SECRET;
 if (!SECRET || SECRET.length < 16) throw new Error('JWT_SECRET must be at least 16 characters');
 
 const app = express();
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }), cors({ origin: process.env.CORS_ORIGIN ?? 'http://localhost:3000' }));
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  // Swagger UI loads from the unpkg CDN (local assets don't survive serverless).
+  contentSecurityPolicy: { directives: {
+    defaultSrc: ["'self'"],
+    scriptSrc: ["'self'", 'https://unpkg.com', "'unsafe-inline'"],
+    styleSrc: ["'self'", 'https://unpkg.com', "'unsafe-inline'"],
+    imgSrc: ["'self'", 'data:', 'https:'],
+    connectSrc: ["'self'"],
+  } },
+}), cors({ origin: process.env.CORS_ORIGIN ?? 'http://localhost:3000' }));
 app.use((req, _res, next) => { req.locale = requestLocale(req); next(); });
 app.use(express.json({ limit: '50kb' }));
 app.get('/', (_req, res) => res.json({ name: 'QuickGen API', status: 'ok', docs: '/docs' }));
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
-app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
+app.get(['/docs.json', '/openapi.json'], (_req, res) => res.json(openApiSpec));
+app.get('/docs', (_req, res) => res.type('html').send(`<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuickGen API Docs</title>
+<link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+</head><body>
+<div id="swagger-ui"></div>
+<script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js" crossorigin></script>
+<script>
+  window.onload = () => {
+    window.ui = SwaggerUIBundle({ url: '/docs.json', dom_id: '#swagger-ui', deepLinking: true });
+  };
+</script>
+</body></html>`));
 const ready = initDb();
 app.use(async (_req, _res, next) => { try { await ready; next(); } catch (e) { next(e); } });
 const limit = rateLimit({ windowMs: 15 * 60_000, limit: 30 });
