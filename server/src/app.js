@@ -8,6 +8,8 @@ import { all, one, run, initDb, hashPassword, checkPassword } from './db.js';
 import { student, upload } from './student.js';
 import { admin } from './admin.js';
 import { localizeRow, localizeRows, message, requestLocale } from './i18n.js';
+import swaggerUi from 'swagger-ui-express';
+import { openApiSpec } from './swagger.js';
 
 const SECRET = process.env.JWT_SECRET;
 if (!SECRET || SECRET.length < 16) throw new Error('JWT_SECRET must be at least 16 characters');
@@ -16,6 +18,9 @@ const app = express();
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }), cors({ origin: process.env.CORS_ORIGIN ?? 'http://localhost:3000' }));
 app.use((req, _res, next) => { req.locale = requestLocale(req); next(); });
 app.use(express.json({ limit: '50kb' }));
+app.get('/', (_req, res) => res.json({ name: 'QuickGen API', status: 'ok', docs: '/docs' }));
+app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 const ready = initDb();
 app.use(async (_req, _res, next) => { try { await ready; next(); } catch (e) { next(e); } });
 const limit = rateLimit({ windowMs: 15 * 60_000, limit: 30 });

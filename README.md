@@ -204,3 +204,8 @@ on the **API project** (Settings > Environment Variables), then redeploy:
 Without `DATABASE_URL` / `CLOUDINARY_*` / `SMTP_*` the API falls back to
 local SQLite, disk uploads in `server/uploads/`, and storing contact
 messages only — that is the local-dev mode.
+
+## API docs & styles
+
+- `GET /` returns API status JSON, `GET /health` is a health check, and Swagger UI is at `/docs` on the API service.
+- Frontend styles are SCSS (`app/globals.scss`, `app/ltr.scss`, `app/toast.scss`, `src/components/Navbar.scss`) compiled by Next.js via the `sass` package.

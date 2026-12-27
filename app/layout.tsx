@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '@fortawesome/fontawesome-free/css/all.min.css';
-import './globals.css';
+import './globals.scss';
 import Providers from './providers';
 
 export const metadata: Metadata = {
