@@ -181,3 +181,26 @@ npm run build
 - انشر واجهة Next.js على Vercel أو استضافة أخرى تدعم Next.js، واضبط `NEXT_PUBLIC_API_URL` على عنوان الـ API المنشور.
 - انشر مجلد `server` كخدمة Node.js مستقلة، واضبط `JWT_SECRET` و`ADMIN_EMAIL` و`ADMIN_PASSWORD` و`CORS_ORIGIN`. يجب أن يطابق `CORS_ORIGIN` عنوان الواجهة المنشورة.
 - يخزّن الـ API قاعدة SQLite في المسار المحدد بـ `DB_FILE` (أو `server/quickgen.db` افتراضيًا)، والملفات المرفوعة في `server/uploads`. استخدم تخزينًا دائمًا لكليهما عند الاستضافة؛ أنظمة الملفات المؤقتة قد تفقد البيانات والملفات عند إعادة التشغيل أو النشر.
+
+## Deploy on Vercel (frontend + API)
+
+Two Vercel projects from this repo: the frontend (root directory = repo root,
+set `NEXT_PUBLIC_API_URL` to the API URL) and the API (root directory =
+`server/`, `server/vercel.json` is included). Set these environment variables
+on the **API project** (Settings > Environment Variables), then redeploy:
+
+| Variable | Value |
+| --- | --- |
+| `JWT_SECRET` | Long random string (16+ chars) |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | First admin login (seeded on first start) |
+| `CORS_ORIGIN` | The frontend URL, e.g. `https://your-frontend.vercel.app` |
+| `DATABASE_URL` | Neon pooled connection string (Neon dashboard > Connect). Tables are created automatically on first request. |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | From Cloudinary dashboard > API Keys. Uploads go to Cloudinary when set. |
+| `SMTP_USER` / `SMTP_PASS` | Gmail address + Gmail **App Password** (Google Account > Security > 2-Step Verification > App passwords). Contact messages are emailed when set. |
+| `CONTACT_TO_EMAIL` | Inbox that receives contact messages (defaults to `ADMIN_EMAIL`) |
+| `SMTP_HOST` / `SMTP_PORT` | Optional, defaults `smtp.gmail.com` / `465` |
+| `CLOUDINARY_FOLDER` | Optional, defaults `quickgen` |
+
+Without `DATABASE_URL` / `CLOUDINARY_*` / `SMTP_*` the API falls back to
+local SQLite, disk uploads in `server/uploads/`, and storing contact
+messages only — that is the local-dev mode.

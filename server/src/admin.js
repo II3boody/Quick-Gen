@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { db } from './db.js';
+import { all, one, run } from './db.js';
 import { localizeRows, message } from './i18n.js';
 
 // Whitelisted columns per resource; `need` is required on create.
@@ -25,14 +25,14 @@ const localizedFields = {
 
 export function admin(newCode) {
   const r = Router();
-  r.get('/stats', (_req, res) => {
-    const count = (from) => db.prepare(`SELECT COUNT(*) n FROM ${from}`).get().n;
-    res.json({ users: count("users WHERE role='student'"), paths: count('paths WHERE active=1'),
-      courses: count('courses'), certificates: count('certificates WHERE active=1') });
+  r.get('/stats', async (_req, res) => {
+    const count = async (from) => Number((await one(`SELECT COUNT(*) n FROM ${from}`)).n);
+    res.json({ users: await count("users WHERE role='student'"), paths: await count('paths WHERE active=1'),
+      courses: await count('courses'), certificates: await count('certificates WHERE active=1') });
   });
 
-  r.get('/messages', (_req, res) => res.json(db.prepare('SELECT * FROM messages ORDER BY id DESC').all()));
-  r.delete('/messages/:id', (req, res) => { db.prepare('DELETE FROM messages WHERE id=?').run(req.params.id); res.json({ ok: true }); });
+  r.get('/messages', async (_req, res) => res.json(await all('SELECT * FROM messages ORDER BY id DESC')));
+  r.delete('/messages/:id', async (req, res) => { await run('DELETE FROM messages WHERE id=?',[req.params.id]); res.json({ ok: true }); });
 
   for (const [name, { cols, need = [], list, where = '', create = true }] of Object.entries(resources)) {
     const pick = (body = {}) => Object.fromEntries(cols.filter((c) => body[c] !== undefined).map((c) => {
@@ -43,24 +43,24 @@ export function admin(newCode) {
       return [c, v];
     }));
 
-    r.get(`/${name}`, (req, res) => res.json(localizeRows(req, db.prepare(list).all(), localizedFields[name] ?? [])));
-    if (create) r.post(`/${name}`, (req, res) => {
+    r.get(`/${name}`, async (req, res) => res.json(localizeRows(req, await all(list), localizedFields[name] ?? [])));
+    if (create) r.post(`/${name}`, async (req, res) => {
       const data = pick(req.body);
       if (need.some((c) => !data[c])) return res.status(400).json({ message: message(req, 'requiredFields') });
       if (name === 'certificates') data.code = newCode();
       const keys = Object.keys(data);
-      const out = db.prepare(`INSERT INTO ${name}(${keys}) VALUES(${keys.map(() => '?')})`).run(...Object.values(data));
+      const out = await run(`INSERT INTO ${name}(${keys}) VALUES(${keys.map(() => '?')})`, Object.values(data));
       res.status(201).json({ id: Number(out.lastInsertRowid) });
     });
-    r.patch(`/${name}/:id`, (req, res) => {
+    r.patch(`/${name}/:id`, async (req, res) => {
       const data = pick(req.body);
       const keys = Object.keys(data);
       if (!keys.length) return res.status(400).json({ message: message(req, 'noData') });
-      const out = db.prepare(`UPDATE ${name} SET ${keys.map((k) => `${k}=?`)} WHERE id=?${where}`).run(...Object.values(data), req.params.id);
+      const out = await run(`UPDATE ${name} SET ${keys.map((k) => `${k}=?`)} WHERE id=?${where}`, [...Object.values(data), req.params.id]);
       res.status(out.changes ? 200 : 404).json({ ok: !!out.changes });
     });
-    r.delete(`/${name}/:id`, (req, res) => {
-      const out = db.prepare(`DELETE FROM ${name} WHERE id=?${where}`).run(req.params.id);
+    r.delete(`/${name}/:id`, async (req, res) => {
+      const out = await run(`DELETE FROM ${name} WHERE id=?${where}`, [req.params.id]);
       res.status(out.changes ? 200 : 404).json({ ok: !!out.changes });
     });
   }
