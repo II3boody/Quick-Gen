@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import SocialButtons from '../components/SocialButtons';
 import { localizePath, useLocale } from '../context/LocaleContext';
+import PasswordField from '../components/PasswordField';
 
 export default function SignUp() {
   const router = useRouter();
@@ -79,10 +80,7 @@ export default function SignUp() {
               </div>
               <div className="mb-4">
                 <label className={`text-white mb-2 small d-block ${locale === 'ar' ? 'text-end' : 'text-start'}`}>{t('كلمة المرور')}</label>
-                <div className="input-group-custom">
-                  <input type="password" name="password" required className="form-control text-end" placeholder="••••••••" />{' '}
-<i className="fa-solid fa-lock"></i>
-                </div>
+                <PasswordField name="password" autoComplete="new-password" className="text-end" />
               </div>
               <button type="submit" className="btn btn-primary w-100 py-3 mb-4">
                 {t('إنشاء حساب')} <i className="fa-solid fa-arrow-left me-2"></i>

@@ -5,6 +5,7 @@ import LocaleLink from '../components/LocaleLink';
 import { localizePath, useLocale } from '../context/LocaleContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../lib/api';
+import PasswordField from '../components/PasswordField';
 
 export default function ForgotPassword() {
   const router = useRouter();
@@ -100,17 +101,11 @@ export default function ForgotPassword() {
                     </div>
                     <div className="mb-3">
                       <label className="text-white mb-2 small d-block">{t('كلمة المرور الجديدة')}</label>
-                      <div className="input-group-custom">
-                        <input type="password" name="password" required minLength={8} className="form-control" placeholder="••••••••" />
-                        <i className="fa-solid fa-lock"></i>
-                      </div>
+                      <PasswordField name="password" minLength={8} autoComplete="new-password" />
                     </div>
                     <div className="mb-4">
                       <label className="text-white mb-2 small d-block">{t('تأكيد كلمة المرور')}</label>
-                      <div className="input-group-custom">
-                        <input type="password" name="confirm" required minLength={8} className="form-control" placeholder="••••••••" />
-                        <i className="fa-solid fa-lock"></i>
-                      </div>
+                      <PasswordField name="confirm" minLength={8} autoComplete="new-password" />
                     </div>
                     <button type="submit" disabled={busy} className="btn btn-primary w-100 py-3 mb-3">
                       {busy ? t('جارٍ الحفظ...') : t('تغيير كلمة المرور')}

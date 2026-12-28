@@ -325,3 +325,29 @@ body #auth-section input::placeholder{color:#64748b}
   #auth-section{padding:2.5rem 1rem}
   #auth-section .auth-card{padding:1.75rem 1.25rem}
 }
+
+/* Password eye toggle */
+.input-group-custom .qg-eye{position:absolute;inset-inline-end:8px;top:50%;translate:0 -50%;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.input-group-custom .qg-eye i{position:static;translate:none}
+.input-group-custom .qg-eye:hover{color:#fff;background:rgba(255,255,255,.08)}
+
+/* Navbar user dropdown */
+.qg-user-wrap{position:relative}
+.qg-user{border:0;background:transparent;font:inherit;cursor:pointer;padding:4px 6px;border-radius:10px}
+.qg-user:hover{background:rgba(255,255,255,.08)}
+.qg-user-name{overflow:hidden;text-overflow:ellipsis}
+.qg-chev{font-size:.65rem;color:#a9b4c7;transition:rotate .2s}
+.qg-chev.is-open{rotate:180deg}
+.qg-badge{flex:none;display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#ef4444;color:#fff;font-size:.72rem;font-weight:800;line-height:1}
+.qg-dropdown{position:absolute;top:calc(100% + 10px);inset-inline-end:0;min-width:240px;padding:8px;background:#0e1220;border:1px solid rgba(255,255,255,.1);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:1001}
+.qg-drop-head{display:flex;align-items:center;gap:10px;padding:8px 10px 12px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:6px}
+.qg-drop-id{display:flex;flex-direction:column;min-width:0;color:#fff}
+.qg-drop-id strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qg-drop-id small{color:#a9b4c7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:start}
+.qg-drop-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;border-radius:9px;background:transparent;color:#e2e8f0;font:inherit;font-size:.92rem;text-align:start;text-decoration:none;cursor:pointer}
+.qg-drop-item:hover{background:rgba(124,58,237,.16);color:#fff}
+.qg-drop-item i{width:18px;text-align:center;color:#a78bfa}
+.qg-drop-item .qg-badge{margin-inline-start:auto}
+.qg-drop-logout{border-top:1px solid rgba(255,255,255,.09);margin-top:6px;padding-top:12px;color:#fca5a5}
+.qg-drop-logout i{color:#f87171}
+@media (max-width:1099px){.qg-user-wrap{width:100%}.qg-user{width:100%;justify-content:center;max-width:none}.qg-dropdown{position:static;margin-top:8px;box-shadow:none}}

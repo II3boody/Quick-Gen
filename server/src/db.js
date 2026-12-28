@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS certificates(id ${ID}, code TEXT NOT NULL UNIQUE,
   userId INTEGER NOT NULL REFERENCES users(id), courseId INTEGER NOT NULL REFERENCES courses(id),
   issuedAt TEXT DEFAULT ${TODAY}, active INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS messages(id ${ID}, name TEXT, email TEXT, subject TEXT, body TEXT,
-  locale TEXT NOT NULL DEFAULT 'ar', createdAt TEXT DEFAULT ${NOW});
+  locale TEXT NOT NULL DEFAULT 'ar', isRead INTEGER NOT NULL DEFAULT 0, createdAt TEXT DEFAULT ${NOW});
 CREATE TABLE IF NOT EXISTS password_resets(userId INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   codeHash TEXT NOT NULL, expiresAt ${isPostgres?'BIGINT':'INTEGER'} NOT NULL, sentAt ${isPostgres?'BIGINT':'INTEGER'} NOT NULL,
   attempts INTEGER NOT NULL DEFAULT 0);
@@ -90,9 +90,12 @@ export async function initDb() {
     await pool.query(SCHEMA);
     await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS oauthProvider TEXT');
     await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS oauthId TEXT');
+    await pool.query('ALTER TABLE messages ADD COLUMN IF NOT EXISTS isRead INTEGER NOT NULL DEFAULT 0');
   } else {
     sqlite.exec('PRAGMA foreign_keys=ON;'); sqlite.exec(SCHEMA);
     const cols = sqlite.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
+    const mcols = sqlite.prepare('PRAGMA table_info(messages)').all().map((c) => c.name);
+    if (!mcols.includes('isRead')) sqlite.exec('ALTER TABLE messages ADD COLUMN isRead INTEGER NOT NULL DEFAULT 0');
     if (!cols.includes('oauthProvider')) sqlite.exec('ALTER TABLE users ADD COLUMN oauthProvider TEXT');
     if (!cols.includes('oauthId')) sqlite.exec('ALTER TABLE users ADD COLUMN oauthId TEXT');
   }

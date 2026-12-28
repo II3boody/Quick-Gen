@@ -32,6 +32,12 @@ export function admin(newCode) {
   });
 
   r.get('/messages', async (_req, res) => res.json(await all('SELECT * FROM messages ORDER BY id DESC')));
+  r.get('/notifications', async (_req, res) =>
+    res.json({ unreadMessages: Number((await one('SELECT COUNT(*) n FROM messages WHERE isRead=0')).n) }));
+  r.patch('/messages/:id/read', async (req, res) => {
+    const out = await run('UPDATE messages SET isRead=1 WHERE id=?',[req.params.id]);
+    res.status(out.changes ? 200 : 404).json({ ok: !!out.changes });
+  });
   r.delete('/messages/:id', async (req, res) => { await run('DELETE FROM messages WHERE id=?',[req.params.id]); res.json({ ok: true }); });
 
   for (const [name, { cols, need = [], list, where = '', create = true }] of Object.entries(resources)) {

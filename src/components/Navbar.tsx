@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { api } from '../lib/api';
 import { usePathname } from 'next/navigation';
 import ActiveLink from './ActiveLink';
 import LocaleLink from './LocaleLink';
@@ -15,12 +16,32 @@ const LINKS = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [userOpen, setUserOpen] = useState(false);
+  const [alerts, setAlerts] = useState(0);
+  const userRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const { user, signOut } = useAuth();
   const { t } = useI18n();
   const pathname = usePathname();
 
-  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => { setOpen(false); setUserOpen(false); }, [pathname]);
+
+  useEffect(() => {
+    if (!user) { setAlerts(0); return; }
+    const endpoint = user.role === 'admin' ? '/api/admin/notifications' : '/api/me/notifications';
+    api<Record<string, number>>(endpoint)
+      .then((d) => setAlerts(d.unreadMessages ?? d.pendingLessons ?? 0))
+      .catch(() => setAlerts(0));
+  }, [user, pathname]);
+
+  useEffect(() => {
+    if (!userOpen) return;
+    const onDoc = (e: MouseEvent) => { if (!userRef.current?.contains(e.target as Node)) setUserOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setUserOpen(false); };
+    document.addEventListener('mousedown', onDoc);
+    document.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDoc); document.removeEventListener('keydown', onKey); };
+  }, [userOpen]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
@@ -66,13 +87,43 @@ export default function Navbar() {
             </ul>
             <div className="qg-actions">
               {user ? (
-                <>
-                  <span className="qg-user">
+                <div className="qg-user-wrap" ref={userRef}>
+                  <button type="button" className="qg-user" onClick={() => setUserOpen(!userOpen)}
+                    aria-expanded={userOpen} aria-haspopup="menu">
                     <span className="qg-avatar" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</span>
-                    {user.name}
-                  </span>
-                  <button type="button" className="qg-ghost" onClick={signOut}>{t('خروج')}</button>
-                </>
+                    <span className="qg-user-name">{user.name}</span>
+                    {alerts > 0 && <span className="qg-badge" aria-label={String(alerts)}>{alerts > 99 ? '99+' : alerts}</span>}
+                    <i className={`fa-solid fa-chevron-down qg-chev${userOpen ? ' is-open' : ''}`} aria-hidden="true" />
+                  </button>
+                  {userOpen && (
+                    <div className="qg-dropdown" role="menu">
+                      <div className="qg-drop-head">
+                        <span className="qg-avatar" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</span>
+                        <span className="qg-drop-id"><strong>{user.name}</strong><small dir="ltr">{user.email}</small></span>
+                      </div>
+                      {user.role === 'admin' ? (
+                        <>
+                          <LocaleLink href="/admin" className="qg-drop-item" onClick={() => setUserOpen(false)}>
+                            <i className="fa-solid fa-gauge" aria-hidden="true" />{t('لوحة التحكم')}
+                          </LocaleLink>
+                          <LocaleLink href="/admin/messages" className="qg-drop-item" onClick={() => setUserOpen(false)}>
+                            <i className="fa-solid fa-bell" aria-hidden="true" />{t('رسائل جديدة')}
+                            {alerts > 0 && <span className="qg-badge">{alerts > 99 ? '99+' : alerts}</span>}
+                          </LocaleLink>
+                        </>
+                      ) : (
+                        <LocaleLink href="/courses" className="qg-drop-item" onClick={() => setUserOpen(false)}>
+                          <i className="fa-solid fa-graduation-cap" aria-hidden="true" />{t('دوراتي')}
+                          {alerts > 0 && <span className="qg-badge" title={t('دروس لسه ما كملتهاش')}>{alerts > 99 ? '99+' : alerts}</span>}
+                        </LocaleLink>
+                      )}
+                      <button type="button" className="qg-drop-item qg-drop-logout"
+                        onClick={() => { setUserOpen(false); signOut(); }}>
+                        <i className="fa-solid fa-right-from-bracket" aria-hidden="true" />{t('تسجيل الخروج')}
+                      </button>
+                    </div>
+                  )}
+                </div>
               ) : (
                 <>
                   <LocaleLink href="/sign-in" className="qg-ghost">{t('تسجيل الدخول')}</LocaleLink>

@@ -6,6 +6,7 @@ import { useEffect, type FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import SocialButtons from '../components/SocialButtons';
+import PasswordField from '../components/PasswordField';
 
 export default function SignIn() {
   const router = useRouter();
@@ -81,10 +82,7 @@ export default function SignIn() {
               </div>
               <div className="mb-3">
                 <label className="text-white mb-2 small">{t('كلمة المرور')}</label>
-                <div className="input-group-custom">
-                  <input type="password" name="password" required className="form-control" placeholder="••••••••" />{' '}
-<i className="fa-solid fa-lock"></i>
-                </div>
+                <PasswordField name="password" />
               </div>
               <div className="d-flex justify-content-between align-items-center mb-4">
                 <div className="form-check">

@@ -14,6 +14,12 @@ export function student(auth) {
     courses: (await all('SELECT courseId FROM enrollments WHERE userId=?',[req.user.id])).map((x) => x.courseId),
     lessons: (await all('SELECT lessonId FROM completions WHERE userId=?',[req.user.id])).map((x) => x.lessonId),
   }));
+  r.get('/me/notifications', auth, async (req, res) => res.json({
+    pendingLessons: Number((await one(`SELECT COUNT(*) n FROM enrollments e
+      JOIN lessons l ON l.courseId=e.courseId AND l.active=1
+      LEFT JOIN completions c ON c.lessonId=l.id AND c.userId=e.userId
+      WHERE e.userId=? AND c.lessonId IS NULL`,[req.user.id])).n),
+  }));
   r.post('/courses/:id/enroll', auth, async (req, res) => {
     if (!(await course(req.params.id))) return res.status(404).json({ message: message(req, 'courseNotFound') });
     await run('INSERT OR IGNORE INTO enrollments(userId,courseId) VALUES(?,?)',[req.user.id, req.params.id]);
