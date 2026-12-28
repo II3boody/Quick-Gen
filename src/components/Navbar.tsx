@@ -112,10 +112,13 @@ export default function Navbar() {
                           </LocaleLink>
                         </>
                       ) : (
-                        <LocaleLink href="/courses" className="qg-drop-item" onClick={() => setUserOpen(false)}>
+                        <>
+<LocaleLink href="/dashboard" className="qg-drop-item" onClick={() => setUserOpen(false)}><i className="fa-solid fa-gauge" aria-hidden="true" />{t('لوحة التحكم')}</LocaleLink>
+<LocaleLink href="/courses" className="qg-drop-item" onClick={() => setUserOpen(false)}>
                           <i className="fa-solid fa-graduation-cap" aria-hidden="true" />{t('دوراتي')}
                           {alerts > 0 && <span className="qg-badge" title={t('دروس لسه ما كملتهاش')}>{alerts > 99 ? '99+' : alerts}</span>}
                         </LocaleLink>
+</>
                       )}
                       <button type="button" className="qg-drop-item qg-drop-logout"
                         onClick={() => { setUserOpen(false); signOut(); }}>

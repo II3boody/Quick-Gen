@@ -14,6 +14,7 @@ import Home from './views/Home';
 import Lessons from './views/Lessons';
 import Messages from './views/Messages';
 import NotFound from './views/NotFound';
+import StudentDashboard from './views/StudentDashboard';
 import Overview from './views/Overview';
 import PathDetails from './views/PathDetails';
 import Paths from './views/Paths';
@@ -48,6 +49,7 @@ export default function App() {
 
   switch (pathname) {
     case '/': return <Home />;
+    case '/dashboard': return <StudentDashboard />;
     case '/paths': return <Paths />;
     case '/courses': return <Courses />;
     case '/prompt': return <PromptGenerator />;

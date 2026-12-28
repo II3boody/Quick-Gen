@@ -20,6 +20,8 @@ export function student(auth) {
       LEFT JOIN completions c ON c.lessonId=l.id AND c.userId=e.userId
       WHERE e.userId=? AND c.lessonId IS NULL`,[req.user.id])).n),
   }));
+  r.get('/me/certificates', auth, async (req, res) => res.json(localizeRows(req, await all(
+    'SELECT ct.code, c.title courseTitle, c.titleEn courseTitleEn FROM certificates ct JOIN courses c ON c.id=ct.courseId WHERE ct.userId=? AND ct.active=1',[req.user.id]), ['courseTitle'])));
   r.post('/courses/:id/enroll', auth, async (req, res) => {
     if (!(await course(req.params.id))) return res.status(404).json({ message: message(req, 'courseNotFound') });
     await run('INSERT OR IGNORE INTO enrollments(userId,courseId) VALUES(?,?)',[req.user.id, req.params.id]);

@@ -1,59 +1,43 @@
 import ActiveLink from './ActiveLink';
+import LocaleLink from './LocaleLink';
+import LanguageSwitcher from './LanguageSwitcher';
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/LocaleContext';
 
+type Item = [href: string, icon: string, ar: string, en: string];
+const ADMIN: Item[] = [
+  ['/admin', 'gauge-high', 'نظرة عامة', 'Overview'], ['/admin/users', 'users', 'الطلاب', 'Students'],
+  ['/admin/tracks', 'route', 'المسارات', 'Paths'], ['/admin/courses', 'book-open', 'الكورسات', 'Courses'],
+  ['/admin/lessons', 'circle-play', 'الدروس', 'Lessons'], ['/admin/messages', 'envelope', 'الرسائل', 'Messages'],
+  ['/admin/certificates', 'certificate', 'الشهادات', 'Certificates'],
+];
+const STUDENT: Item[] = [
+  ['/dashboard', 'house', 'لوحتي', 'My dashboard'], ['/courses', 'book-open', 'الكورسات', 'Courses'],
+  ['/paths', 'route', 'المسارات', 'Paths'], ['/prompt', 'wand-magic-sparkles', 'مولّد البرومبت', 'Prompt generator'],
+  ['/verify', 'certificate', 'التحقق من شهادة', 'Verify certificate'],
+];
+
 export default function Sidebar() {
-  const { user } = useAuth();
-  const { t } = useI18n();
+  const { user, signOut } = useAuth();
+  const { locale } = useI18n();
+  const ar = locale === 'ar';
   return (
-<aside className="sidebar">
-            <div className="sidebar-header">
-                <div className="logo-section">
-                    <i className="fa-solid fa-bolt"></i>{' '}
-<span className="logo-text">QuickGen</span>
-                </div>
-                <span className="admin-badge">{t('مدير')}</span>
-            </div>
-            <div className="menu-group">
-                <h3 className="group-title">{t('الرئيسي')}</h3>
-                <ActiveLink href="/admin" end className="menu-item d-block">
-                    <i className="fa-solid fa-table-cells-large"></i>{' '}
-<span>{t('نظرة عامة')}</span>
-                </ActiveLink>{' '}
-<ActiveLink href="/admin/users" end className="menu-item d-block">
-                    <i className="fa-solid fa-users"></i>{' '}
-<span>{t('المستخدمين')}</span>
-                </ActiveLink>
-            </div>
-            <div className="menu-group">
-                <h3 className="group-title">{t('المحتوى')}</h3>
-                <ActiveLink href="/admin/tracks" end className="menu-item d-block">
-                    <i className="fa-solid fa-layer-group"></i>{' '}
-<span>{t('المسارات')}</span>
-                </ActiveLink>{' '}
-<ActiveLink href="/admin/courses" end className="menu-item d-block">
-                    <i className="fa-solid fa-book"></i>{' '}
-<span>{t('الكورسات')}</span>
-                </ActiveLink>{' '}
-<ActiveLink href="/admin/lessons" end className="menu-item d-block">
-                    <i className="fa-solid fa-video"></i>{' '}
-<span>{t('الدروس')}</span>
-                </ActiveLink>
-            </div>
-            <div className="menu-group">
-                <h3 className="group-title">{t('أخرى')}</h3>
-                <ActiveLink href="/admin/messages" className="menu-item d-block">{t('رسائل التواصل')}</ActiveLink>
-                <ActiveLink href="/admin/certificates" end className="menu-item d-block">
-                    <i className="fa-solid fa-certificate"></i>{' '}
-<span>{t('الشهادات')}</span>
-                </ActiveLink>
-            </div>
-            <div className="user-profile">
-                <div>
-                    <div>{user?.name ?? t('عبده جمال')}</div>
-                    <small style={{color: "var(--accent)"}}>{t('مدير')}</small>
-                </div>
-            </div>
-        </aside>
+    <aside className="dash-side">
+      <LocaleLink href="/" className="dash-brand" dir="ltr">
+        <img src="/assets/imgs/div.logo-icon.svg" alt="" /> Quick Gen
+      </LocaleLink>
+      <nav>
+        {(user?.role === 'admin' ? ADMIN : STUDENT).map(([href, icon, a, e]) => (
+          <ActiveLink key={href} href={href} end className="dash-link">
+            <i className={`fa-solid fa-${icon}`} aria-hidden="true" />{ar ? a : e}
+          </ActiveLink>
+        ))}
+      </nav>
+      <div className="dash-me">
+        <strong>{user?.name}</strong>
+        <LanguageSwitcher />
+        <button type="button" onClick={signOut}>{ar ? 'تسجيل الخروج' : 'Sign out'}</button>
+      </div>
+    </aside>
   );
 }
