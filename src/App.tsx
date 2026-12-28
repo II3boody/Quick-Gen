@@ -20,6 +20,8 @@ import Paths from './views/Paths';
 import PromptGenerator from './views/PromptGenerator';
 import SignIn from './views/SignIn';
 import SignUp from './views/SignUp';
+import ForgotPassword from './views/ForgotPassword';
+import AuthCallback from './views/AuthCallback';
 import Tracks from './views/Tracks';
 import Users from './views/Users';
 import Verification from './views/Verification';
@@ -53,6 +55,8 @@ export default function App() {
     case '/contact': return <Contact />;
     case '/sign-in': return <SignIn />;
     case '/sign-up': return <SignUp />;
+    case '/forgot-password': return <ForgotPassword />;
+    case '/auth/callback': return <AuthCallback />;
     default: return <NotFound />;
   }
 }

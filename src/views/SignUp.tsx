@@ -4,6 +4,7 @@ import LocaleLink from '../components/LocaleLink';
 import type { FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import SocialButtons from '../components/SocialButtons';
 import { localizePath, useLocale } from '../context/LocaleContext';
 
 export default function SignUp() {
@@ -59,14 +60,7 @@ export default function SignUp() {
           <div className="auth-card p-4 p-md-5">
             <h2 className="text-white fw-bold mb-2">{t('ابدأ الآن')}</h2>
             <p className="text-secondary mb-4">{t('أنشئ حسابك لتبدأ رحلة التعلم')}</p>
-            <div className="social-login d-flex flex-column gap-3 mb-4">
-              <a href="#" className="btn btn-social bg-white text-dark py-2">
-                <img src="https://www.google.com/favicon.ico" width="18" className="ms-2" /> {t('تابع باستخدام Google')}
-              </a>{' '}
-<a href="#" className="btn btn-social btn-github py-2">
-                <i className="fa-brands fa-github ms-2"></i> {t('تابع باستخدام GitHub')}
-              </a>
-            </div>
+            <SocialButtons />
             <div className="divider-text mb-4 text-secondary">{t('أو تابع بالبريد الإلكتروني')}</div>
             <form onSubmit={submit}>
               <div className="mb-3">

@@ -19,14 +19,15 @@ const KEY_MAP = {
   lessonid: 'lessonId', thumbnailurl: 'thumbnailUrl', createdat: 'createdAt', issuedat: 'issuedAt',
   coursescount: 'coursesCount', studentscount: 'studentsCount', lessonscount: 'lessonsCount',
   pathtitle: 'pathTitle', pathtitleen: 'pathTitleEn', coursetitle: 'courseTitle', coursetitleen: 'courseTitleEn',
-  courseen: 'courseEn',
+  courseen: 'courseEn', oauthprovider: 'oauthProvider', oauthid: 'oauthId',
+  codehash: 'codeHash', expiresat: 'expiresAt', sentat: 'sentAt',
 };
 const fixRow = (row) => {
   if (!row || !isPostgres) return row;
   const out = {};
   for (const [k, v] of Object.entries(row)) {
     const key = KEY_MAP[k] ?? k;
-    out[key] = typeof v === 'string' && /Count$/.test(key) ? Number(v) : v;
+    out[key] = typeof v === 'string' && (/Count$/.test(key) || key === 'expiresAt' || key === 'sentAt') ? Number(v) : v;
   }
   return out;
 };
@@ -61,7 +62,8 @@ const TODAY = isPostgres ? 'CURRENT_DATE::text' : 'CURRENT_DATE';
 const NOW = isPostgres ? 'CURRENT_TIMESTAMP::text' : 'CURRENT_TIMESTAMP';
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users(id ${ID}, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE${isPostgres ? '' : ' COLLATE NOCASE'},
-  password TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'student', active INTEGER NOT NULL DEFAULT 1, createdAt TEXT DEFAULT ${TODAY});
+  password TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'student', active INTEGER NOT NULL DEFAULT 1, createdAt TEXT DEFAULT ${TODAY},
+  oauthProvider TEXT, oauthId TEXT);
 CREATE TABLE IF NOT EXISTS paths(id ${ID}, title TEXT NOT NULL, titleEn TEXT, description TEXT, descriptionEn TEXT,
   levelName TEXT, levelNameEn TEXT, duration TEXT, durationEn TEXT,
   price REAL NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1);
@@ -75,14 +77,25 @@ CREATE TABLE IF NOT EXISTS certificates(id ${ID}, code TEXT NOT NULL UNIQUE,
   issuedAt TEXT DEFAULT ${TODAY}, active INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS messages(id ${ID}, name TEXT, email TEXT, subject TEXT, body TEXT,
   locale TEXT NOT NULL DEFAULT 'ar', createdAt TEXT DEFAULT ${NOW});
+CREATE TABLE IF NOT EXISTS password_resets(userId INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  codeHash TEXT NOT NULL, expiresAt ${isPostgres?'BIGINT':'INTEGER'} NOT NULL, sentAt ${isPostgres?'BIGINT':'INTEGER'} NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS enrollments(userId INTEGER REFERENCES users(id) ON DELETE CASCADE,
   courseId INTEGER REFERENCES courses(id) ON DELETE CASCADE, PRIMARY KEY(userId,courseId));
 CREATE TABLE IF NOT EXISTS completions(userId INTEGER REFERENCES users(id) ON DELETE CASCADE,
   lessonId INTEGER REFERENCES lessons(id) ON DELETE CASCADE, PRIMARY KEY(userId,lessonId));`;
 
 export async function initDb() {
-  if (pool) await pool.query(SCHEMA);
-  else { sqlite.exec('PRAGMA foreign_keys=ON;'); sqlite.exec(SCHEMA); }
+  if (pool) {
+    await pool.query(SCHEMA);
+    await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS oauthProvider TEXT');
+    await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS oauthId TEXT');
+  } else {
+    sqlite.exec('PRAGMA foreign_keys=ON;'); sqlite.exec(SCHEMA);
+    const cols = sqlite.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
+    if (!cols.includes('oauthProvider')) sqlite.exec('ALTER TABLE users ADD COLUMN oauthProvider TEXT');
+    if (!cols.includes('oauthId')) sqlite.exec('ALTER TABLE users ADD COLUMN oauthId TEXT');
+  }
   const { ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
   if (ADMIN_EMAIL && ADMIN_PASSWORD)
     await run("INSERT OR IGNORE INTO users(name,email,password,role) VALUES('Admin',?,?,'admin')",

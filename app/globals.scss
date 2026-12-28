@@ -316,3 +316,12 @@ body .sidebar .menu-item{padding:.3rem .6rem;font-size:.85rem}
 .app-page:has(.sidebar)>.footer-wrap{width:100%;margin-inline-start:0}
 }
 body #auth-section input::placeholder{color:#64748b}
+
+/* Auth pages: comfortable breathing room around and inside the card. */
+#auth-section{padding:4.5rem 1.5rem}
+#auth-section .auth-card{padding:2.5rem;margin-inline:auto}
+#auth-section .row{row-gap:3rem}
+@media(max-width:767px){
+  #auth-section{padding:2.5rem 1rem}
+  #auth-section .auth-card{padding:1.75rem 1.25rem}
+}

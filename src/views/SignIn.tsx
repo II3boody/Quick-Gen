@@ -2,15 +2,30 @@ import { useRouter } from 'next/navigation';
 import Page from '../components/Page';
 import LocaleLink from '../components/LocaleLink';
 import { localizePath, useLocale } from '../context/LocaleContext';
-import type { FormEvent } from 'react';
+import { useEffect, type FormEvent } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import SocialButtons from '../components/SocialButtons';
 
 export default function SignIn() {
   const router = useRouter();
   const { locale, t } = useLocale();
   const notify = useToast();
   const { signIn } = useAuth();
+  useEffect(() => {
+    const error = new URLSearchParams(location.search).get('authError');
+    if (!error) return;
+    const messages: Record<string, string> = {
+      google_not_configured: t('تسجيل الدخول بـ Google لسه مش متفعل، سجل بالبريد الإلكتروني.'),
+      github_not_configured: t('تسجيل الدخول بـ GitHub لسه مش متفعل، سجل بالبريد الإلكتروني.'),
+      oauth_no_email: t('الحساب ده مفيهوش بريد إلكتروني متاح، سجل بالبريد الإلكتروني.'),
+      account_disabled: t('الحساب ده موقوف، تواصل مع الإدارة.'),
+      oauth_failed: t('تعذر إتمام تسجيل الدخول، حاول تاني.'),
+    };
+    notify(messages[error] ?? messages.oauth_failed, 'error');
+    history.replaceState(null, '', location.pathname);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
@@ -54,14 +69,7 @@ export default function SignIn() {
           <div className="auth-card p-4 p-md-5">
             <h2 className="text-white fw-bold mb-2">{t('مرحباً بعودتك')}</h2>
             <p className="text-secondary mb-4">{t('واصل رحلتك في تعلم الذكاء الاصطناعي')}</p>
-            <div className="social-login d-flex flex-column gap-3 mb-4">
-              <a href="#" className="btn btn-social bg-white text-dark">
-                <img src="https://www.google.com/favicon.ico" width="18" className="ms-2" /> {t('تابع باستخدام Google')}
-              </a>{' '}
-<a href="#" className="btn btn-social btn-github">
-                <i className="fa-brands fa-github ms-2"></i> {t('تابع باستخدام GitHub')}
-              </a>
-            </div>
+            <SocialButtons />
             <div className="divider-text mb-4 text-secondary">{t('أو تابع بالبريد الإلكتروني')}</div>
             <form onSubmit={submit}>
               <div className="mb-3">
@@ -83,7 +91,7 @@ export default function SignIn() {
                   <input className="form-check-input" type="checkbox" id="remember" />{' '}
 <label className="form-check-label text-secondary small" htmlFor="remember">{t('تذكرني')}</label>
                 </div>
-                <a href="#" className="primary-text text-decoration-none small">{t('نسيت كلمة المرور؟')}</a>
+                <LocaleLink href="/forgot-password" className="primary-text text-decoration-none small">{t('نسيت كلمة المرور؟')}</LocaleLink>
               </div>
               <button type="submit" className="btn btn-primary w-100 py-3 mb-4">
                 {t('تسجيل الدخول')} <i className="fa-solid fa-arrow-left me-2"></i>

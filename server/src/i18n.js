@@ -18,6 +18,13 @@ const messages = {
     courseNotFound: 'الكورس غير موجود.',
     enrollFirst: 'اشترك في الكورس الأول.',
     pathNotFound: 'المسار غير موجود.',
+    invalidEmail: 'اكتب بريد إلكتروني صحيح.',
+    otpSent: 'لو البريد مسجل عندنا، هيوصلك كود من 6 أرقام خلال دقائق.',
+    otpInvalid: 'الكود غير صحيح، تأكد منه وحاول تاني.',
+    otpExpired: 'الكود انتهت صلاحيته، اطلب كود جديد.',
+    otpTooMany: 'محاولات كتير غلط، اطلب كود جديد.',
+    invalidReset: 'اكتب الكود المكون من 6 أرقام وكلمة مرور 8 حروف على الأقل.',
+    passwordResetDone: 'تم تغيير كلمة المرور، سجل دخولك الآن.',
   },
   en: {
     loginAgain: 'Please sign in again.',
@@ -38,6 +45,13 @@ const messages = {
     courseNotFound: 'Course not found.',
     enrollFirst: 'Enroll in the course first.',
     pathNotFound: 'Learning path not found.',
+    invalidEmail: 'Please enter a valid email address.',
+    otpSent: 'If this email is registered, a 6-digit code will arrive within a few minutes.',
+    otpInvalid: 'The code is incorrect. Check it and try again.',
+    otpExpired: 'The code has expired. Request a new one.',
+    otpTooMany: 'Too many wrong attempts. Request a new code.',
+    invalidReset: 'Enter the 6-digit code and a password of at least 8 characters.',
+    passwordResetDone: 'Your password has been changed. Sign in now.',
   },
 };
 

@@ -200,10 +200,42 @@ on the **API project** (Settings > Environment Variables), then redeploy:
 | `CONTACT_TO_EMAIL` | Inbox that receives contact messages (defaults to `ADMIN_EMAIL`) |
 | `SMTP_HOST` / `SMTP_PORT` | Optional, defaults `smtp.gmail.com` / `465` |
 | `CLOUDINARY_FOLDER` | Optional, defaults `quickgen` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth sign-in (see below) |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub OAuth sign-in (see below) |
+| `OAUTH_REDIRECT_BASE` | Public API URL, e.g. `https://quick-gen.vercel.app` |
+| `FRONTEND_URL` | Public frontend URL users return to after OAuth (defaults to `CORS_ORIGIN`) |
 
 Without `DATABASE_URL` / `CLOUDINARY_*` / `SMTP_*` the API falls back to
 local SQLite, disk uploads in `server/uploads/`, and storing contact
 messages only — that is the local-dev mode.
+
+## Google / GitHub sign-in and password reset
+
+Password reset ("Forgot password?" on the sign-in page) emails a 6-digit OTP
+(valid 10 minutes, 60-second resend cooldown) through the Gmail SMTP settings
+above. Without SMTP the code is only logged on the server (local dev).
+
+To enable the Google/GitHub buttons, create an OAuth app per provider and set
+its keys on the API project. If a provider's keys are missing, its button
+shows a clear "not enabled yet" message instead of breaking.
+
+**Google** (https://console.cloud.google.com/apis/credentials):
+1. Create an OAuth client ID of type **Web application**.
+2. Authorized redirect URI: `https://quick-gen.vercel.app/api/auth/google/callback`
+   (locally: `http://localhost:4000/api/auth/google/callback`).
+3. Copy the client ID/secret to `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+
+**GitHub** (https://github.com/settings/developers > New OAuth App):
+1. Homepage URL: `https://quick-gen-gray.vercel.app`
+2. Authorization callback URL: `https://quick-gen.vercel.app/api/auth/github/callback`
+   (locally: `http://localhost:4000/api/auth/github/callback`).
+3. Copy the client ID and a generated client secret to
+   `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`.
+
+Also set `OAUTH_REDIRECT_BASE=https://quick-gen.vercel.app` and
+`FRONTEND_URL=https://quick-gen-gray.vercel.app` on the API project, then
+redeploy. First OAuth sign-in creates the account (or links it to an existing
+account with the same email) and returns to the frontend signed in.
 
 ## API docs & styles
 
