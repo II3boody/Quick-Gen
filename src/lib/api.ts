@@ -1,7 +1,8 @@
+import { clearSession, getToken } from '@/lib/auth-storage';
 export const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
 
 export async function api<T>(endpoint: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<T> {
-  const token = sessionStorage.getItem('qg:token');
+  const token = getToken();
   const locale = /^\/en(?:\/|$)/.test(location.pathname) ? 'en' : 'ar';
   const res = await fetch(`${BASE_URL}${endpoint}`, {
     method, signal,
@@ -15,8 +16,10 @@ export async function api<T>(endpoint: string, method = 'GET', body?: unknown, s
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     if (res.status === 401 && token) {
-      sessionStorage.clear();
-      location.assign(locale === 'en' ? '/en/sign-in' : '/sign-in');
+      clearSession();
+      const prefix = locale === 'en' ? '/en' : '';
+      const next = location.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+      location.assign(`${prefix}/sign-in?next=${encodeURIComponent(next)}`);
     }
     throw new Error(data?.message ?? (locale === 'en' ? 'The request could not be completed.' : 'تعذر تنفيذ الطلب.'));
   }

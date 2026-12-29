@@ -240,4 +240,4 @@ account with the same email) and returns to the frontend signed in.
 ## API docs & styles
 
 - `GET /` returns API status JSON, `GET /health` is a health check, and Swagger UI is at `/docs` on the API service.
-- Frontend styles are SCSS (`app/globals.scss`, `app/ltr.scss`, `app/toast.scss`, `src/components/Navbar.scss`) compiled by Next.js via the `sass` package.
+- Frontend styles are SCSS (`src/app/globals.scss`, `src/app/dashboard.scss`) compiled by Next.js via the `sass` package.
